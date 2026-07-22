@@ -89868,6 +89868,7 @@ var PilotoEstrellas = class {
   }
   onUpdate() {
     const escena = this.mesh.getScene();
+    if (escena.activeCamera !== this._camaraSeguimiento) return;
     if (this.mesh.position.z > 3100) {
       this.mesh.position.z += 1.5;
       this.mesh.rotation.z += 0.05;

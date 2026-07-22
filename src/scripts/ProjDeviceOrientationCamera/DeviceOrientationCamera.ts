@@ -13,19 +13,13 @@ export default class ControlGiroscopio implements IScript {
   public onStart(): void {
     const escena = this.camera.getScene();
     escena.activeCamera = this.camera;
-
-    // CONFIGURACION CAMARA Y LIMPIEZA DE INPUTS (MOUSE/TACTIL)
     this.camera.position = new Vector3(0, 2, 0);
     this.camera.setTarget(new Vector3(0, 2, 10));
 
-    const canvas = escena.getEngine().getRenderingCanvas();
-    if (canvas) {
-      this.camera.inputs.clear();
-      this.camera.inputs.add(new FreeCameraDeviceOrientationInput());
-      this.camera.attachControl(canvas, true);
-    }
+    // Evita distorsiones con el mouse y prioriza sensor
+    this.camera.inputs.clear();
+    this.camera.inputs.add(new FreeCameraDeviceOrientationInput());
 
-    // ILUMINACION
     const luz = new HemisphericLight(
       "luzGiroscopio",
       new Vector3(0, 1, 0),
@@ -33,7 +27,6 @@ export default class ControlGiroscopio implements IScript {
     );
     luz.intensity = 0.8;
 
-    // ENTORNO
     const matSuelo = new StandardMaterial("matSuelo", escena);
     matSuelo.diffuseColor = new Color3(0.1, 0.5, 0.2);
     matSuelo.wireframe = true;
@@ -45,7 +38,6 @@ export default class ControlGiroscopio implements IScript {
     );
     suelo.material = matSuelo;
 
-    // REFERENCIAS VISUALES
     const colores = [
       new Color3(1, 0, 0),
       new Color3(0, 1, 0),
@@ -63,7 +55,6 @@ export default class ControlGiroscopio implements IScript {
     for (let i = 0; i < 4; i++) {
       const cubo = MeshBuilder.CreateBox(`cuboRef_${i}`, { size: 2 }, escena);
       cubo.position = posiciones[i];
-
       const matCubo = new StandardMaterial(`matCubo_${i}`, escena);
       matCubo.diffuseColor = colores[i];
       matCubo.emissiveColor = colores[i];
@@ -71,7 +62,5 @@ export default class ControlGiroscopio implements IScript {
     }
   }
 
-  public onUpdate(): void {
-    // LOGICA
-  }
+  public onUpdate(): void {}
 }

@@ -78193,9 +78193,12 @@ var LaberintoTiempo = class {
     this.camera.inputs.clear();
     this.camera.position = new Vector3(3e3, 30, -25);
     this.camera.setTarget(new Vector3(3e3, 0.75, -10));
-    this.camera.setCameraRigMode(Camera.RIG_MODE_STEREOSCOPIC_ANAGLYPH, {
-      interaxialDistance: 0.25
-    });
+    this.camera.setCameraRigMode(
+      Camera.RIG_MODE_STEREOSCOPIC_ANAGLYPH,
+      {
+        interaxialDistance: 0.25
+      }
+    );
     const luz = new HemisphericLight(
       "luzLaberinto",
       new Vector3(0, 1, 0),
@@ -78266,6 +78269,7 @@ var LaberintoTiempo = class {
   onUpdate() {
     const escena = this.camera.getScene();
     const dt = Math.min(escena.getEngine().getDeltaTime() / 1e3, 0.05);
+    if (escena.activeCamera !== this.camera) return;
     if (this._victoria) {
       this._meta.rotation.y += this._velRotMetaVictoria * dt;
       this._jugadorVisual.rotation.x += this._velRotJugadorVictoria * dt;

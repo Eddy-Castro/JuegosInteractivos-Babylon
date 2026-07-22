@@ -36,11 +36,7 @@ var CamaraControl = class {
     escena.activeCamera = this.camera;
     const objetivo = escena.getMeshByName("box");
     if (objetivo) {
-      this.camera.setTarget(objetivo);
-    }
-    const canvas = this.camera.getEngine().getRenderingCanvas();
-    if (canvas) {
-      this.camera.attachControl(canvas, true);
+      this.camera.setTarget(objetivo.getAbsolutePosition());
     }
   }
 };

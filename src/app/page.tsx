@@ -8,13 +8,19 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { Camera } from "@babylonjs/core/Cameras/camera";
-import "@babylonjs/core/Materials/Textures/cubeTexture";
 import { HavokPlugin } from "@babylonjs/core/Physics/v2/Plugins/havokPlugin";
 import HavokPhysics from "@babylonjs/havok";
 
+import "@babylonjs/core/Collisions/collisionCoordinator";
+import "@babylonjs/core/Culling/ray";
+import "@babylonjs/core/Materials/Textures/cubeTexture";
 import "@babylonjs/core/Loading/loadingScreen";
 import "@babylonjs/core/Loading/Plugins/babylonFileLoader";
 import "@babylonjs/core/Cameras/universalCamera";
+import "@babylonjs/core/Cameras/arcRotateCamera";
+import "@babylonjs/core/Cameras/Inputs/arcRotateCameraPointersInput";
+import "@babylonjs/core/Cameras/Inputs/arcRotateCameraKeyboardMoveInput";
+import "@babylonjs/core/Cameras/Inputs/arcRotateCameraMouseWheelInput";
 import "@babylonjs/core/Meshes/groundMesh";
 import "@babylonjs/core/Materials/imageProcessingConfiguration";
 import "@babylonjs/core/Materials/PBR/pbrMaterial";
@@ -47,9 +53,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!canvasRef.current) {
-      return;
-    }
+    if (!canvasRef.current) return;
 
     let isMounted = true;
 
@@ -87,7 +91,6 @@ export default function Home() {
     };
   }, []);
 
-  // Permisos Giroscopio
   const requestSensorPermissions = async () => {
     try {
       if (
@@ -105,7 +108,6 @@ export default function Home() {
     }
   };
 
-  // Carga de Escena
   async function handleLoad(
     engine: Engine,
     scene: Scene,
@@ -116,6 +118,7 @@ export default function Home() {
     if (!getIsMounted() || scene.isDisposed) return;
 
     scene.enablePhysics(new Vector3(0, -981, 0), new HavokPlugin(true, havok));
+    scene.collisionsEnabled = true;
 
     try {
       const response = await fetch("/scene/example.babylon");
@@ -165,7 +168,6 @@ export default function Home() {
       }
     });
 
-    // Configuración post-carga (Garantiza que onStart de los scripts ya se haya ejecutado)
     scene.onAfterRenderObservable.addOnce(() => {
       if (!getIsMounted() || scene.isDisposed) return;
 
@@ -173,14 +175,12 @@ export default function Home() {
         (cam) =>
           !cam.name.toLowerCase().includes("default") &&
           !cam.name.toLowerCase().includes("editor") &&
-          // Se filtra la cámara base de PilotoEstrellas si el script generó 'camaraSeguimiento'
           !(
             cam.name === "camera" && scene.getCameraByName("camaraSeguimiento")
           ),
       );
 
       const camarasFinales = camarasValidas.slice(0, 5);
-
       scene.cameras.forEach((cam) => cam.detachControl());
 
       if (camarasFinales.length > 0) {
@@ -194,10 +194,14 @@ export default function Home() {
     });
   }
 
-  // Interfaz Menú Cámaras
+  // Controles Interfaz
   const cambiarCamara = (index: number) => {
     const scene = sceneRef.current;
     if (scene && camarasDisponibles.length > index) {
+      if (document.pointerLockElement) {
+        document.exitPointerLock();
+      }
+
       scene.cameras.forEach((cam) => cam.detachControl());
 
       scene.activeCamera = camarasDisponibles[index];
@@ -208,48 +212,77 @@ export default function Home() {
     }
   };
 
-  // Render HTML
+  const getTipoCamara = (cam: Camera) => {
+    const cls = cam.getClassName();
+    if (cls.includes("ArcRotate")) return "ArcRotateCamera";
+    if (cls.includes("Follow") || cam.name === "camaraSeguimiento")
+      return "FollowCamera";
+    if (cam.cameraRigMode === Camera.RIG_MODE_STEREOSCOPIC_ANAGLYPH)
+      return "StereoscopicCamera";
+
+    const inputs = (cam as any).inputs?.attached;
+    if (inputs && inputs.deviceOrientation) return "DeviceOrientationCamera";
+
+    const name = cam.name.toLowerCase();
+    if (name.includes("device") || name.includes("giroscopio"))
+      return "DeviceOrientationCamera";
+
+    return "FreeCamera";
+  };
+
+  // Render
   return (
-    <main className="flex w-screen h-screen flex-col items-center justify-between relative">
+    <main className="flex w-screen h-screen flex-col items-center justify-between relative bg-slate-900">
       {needsPermission && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
           <button
             onClick={requestSensorPermissions}
-            className="px-8 py-4 text-white bg-blue-600 rounded-xl shadow-2xl hover:bg-blue-700 font-bold text-xl"
+            className="px-8 py-4 text-white bg-indigo-600 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.5)] hover:bg-indigo-500 font-bold text-xl transition-all hover:scale-105"
           >
             Habilitar Giroscopio
           </button>
         </div>
       )}
 
-      <div className="absolute top-4 left-4 z-40 bg-white/90 p-4 rounded-xl shadow-lg flex flex-col gap-2 min-w-[250px]">
-        <h1 className="text-gray-800 font-bold text-lg text-center border-b pb-2 mb-2">
+      <div className="absolute top-6 left-6 z-40 bg-slate-900/70 backdrop-blur-md p-5 rounded-2xl shadow-2xl border border-slate-700/50 flex flex-col gap-3 min-w-[280px]">
+        <h1 className="text-white font-black text-xl text-center tracking-wide border-b border-slate-700 pb-3 mb-2">
           Control de Cámaras
         </h1>
 
-        {camarasDisponibles.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => cambiarCamara(i)}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              cameraIndex === i
-                ? "bg-blue-600 text-white"
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-            }`}
-          >
-            Cámara {i + 1}
-          </button>
-        ))}
+        <div className="flex flex-col gap-2">
+          {camarasDisponibles.map((cam, i) => (
+            <button
+              key={i}
+              onClick={() => cambiarCamara(i)}
+              className={`px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-300 flex justify-between items-center ${
+                cameraIndex === i
+                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 translate-x-2"
+                  : "bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+              }`}
+            >
+              <span>Cámara {i + 1}</span>
+              <span
+                className={`text-[10px] px-2 py-1 rounded-md tracking-wider ${cameraIndex === i ? "bg-indigo-800/80 text-white" : "bg-slate-900 text-slate-400"}`}
+              >
+                {getTipoCamara(cam)}
+              </span>
+            </button>
+          ))}
+        </div>
 
-        <div className="mt-4 pt-4 border-t text-sm text-gray-600 text-center font-medium">
-          <p>Desarrollado por:</p>
-          <p>Eddy Castro, David Valencia y Gabriel Vasconez</p>
+        <div className="mt-5 pt-4 border-t border-slate-700/50 text-xs text-slate-400 text-center font-medium leading-relaxed">
+          <p className="text-slate-500 mb-1 uppercase tracking-wider text-[10px]">
+            Desarrollado por
+          </p>
+          <p className="text-slate-300">
+            Eddy Castro, David Valencia y Gabriel Vasconez
+          </p>
         </div>
       </div>
 
       <canvas
         ref={canvasRef}
-        className="w-full h-full outline-none select-none"
+        className="w-full h-full outline-none select-none cursor-crosshair"
       />
     </main>
   );

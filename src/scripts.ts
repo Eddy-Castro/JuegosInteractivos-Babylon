@@ -4,20 +4,20 @@
  */
 
 import { loadScene, scriptsDictionary, scriptAssetsCache, _applyScriptsForObject, _removeRegisteredScriptInstance, _preloadScriptsAssets } from "babylonjs-editor-tools";
-import * as scripts_ProjArcRotate_box from "./scripts/ProjArcRotate/box";
-import * as scripts_ProjStereoscopicCamera_LaberintoTiempo from "./scripts/ProjStereoscopicCamera/LaberintoTiempo";
 import * as scripts_ProjFollowCamera_PilotoEstrellas from "./scripts/ProjFollowCamera/PilotoEstrellas";
+import * as scripts_ProjArcRotate_box from "./scripts/ProjArcRotate/box";
+import * as scripts_ProjArcRotate_CamaraControl from "./scripts/ProjArcRotate/CamaraControl";
+import * as scripts_ProjStereoscopicCamera_LaberintoTiempo from "./scripts/ProjStereoscopicCamera/LaberintoTiempo";
 import * as scripts_ProjDeviceOrientationCamera_DeviceOrientationCamera from "./scripts/ProjDeviceOrientationCamera/DeviceOrientationCamera";
 import * as scripts_ProjFreeCamera_CamaraLibre from "./scripts/ProjFreeCamera/CamaraLibre";
-import * as scripts_ProjArcRotate_CamaraControl from "./scripts/ProjArcRotate/CamaraControl";
 
 export const scriptsMap = {
-    "scripts/ProjArcRotate/box.ts": scripts_ProjArcRotate_box,
+    "scripts/ProjFollowCamera/PilotoEstrellas.ts": scripts_ProjFollowCamera_PilotoEstrellas,
+	"scripts/ProjArcRotate/box.ts": scripts_ProjArcRotate_box,
+	"scripts/ProjArcRotate/CamaraControl.ts": scripts_ProjArcRotate_CamaraControl,
 	"scripts/ProjStereoscopicCamera/LaberintoTiempo.ts": scripts_ProjStereoscopicCamera_LaberintoTiempo,
-	"scripts/ProjFollowCamera/PilotoEstrellas.ts": scripts_ProjFollowCamera_PilotoEstrellas,
 	"scripts/ProjDeviceOrientationCamera/DeviceOrientationCamera.ts": scripts_ProjDeviceOrientationCamera_DeviceOrientationCamera,
-	"scripts/ProjFreeCamera/CamaraLibre.ts": scripts_ProjFreeCamera_CamaraLibre,
-	"scripts/ProjArcRotate/CamaraControl.ts": scripts_ProjArcRotate_CamaraControl
+	"scripts/ProjFreeCamera/CamaraLibre.ts": scripts_ProjFreeCamera_CamaraLibre
 };
 
 export { loadScene, scriptsDictionary, scriptAssetsCache, _applyScriptsForObject, _removeRegisteredScriptInstance, _preloadScriptsAssets };

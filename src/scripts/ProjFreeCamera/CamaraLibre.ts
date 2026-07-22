@@ -1,3 +1,4 @@
+import { Camera } from "@babylonjs/core/Cameras/camera";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
@@ -15,16 +16,19 @@ export default class CamaraLibre implements IScript {
   public onStart(): void {
     const escena = this.camera.getScene();
     escena.activeCamera = this.camera;
-
-    // INICIALIZACION DE CAMARA
-    this.camera.position = new Vector3(1000, 1.8, -15);
-    this.camera.setTarget(new Vector3(1000, 1.8, 0));
+    this.camera.position = new Vector3(1e3, 1.8, -15);
+    this.camera.setTarget(new Vector3(1e3, 1.8, 0));
 
     const canvas = this.camera.getEngine().getRenderingCanvas();
     if (canvas) {
-      this.camera.attachControl(canvas, true);
       escena.onPointerDown = (evt) => {
-        if (evt.button === 0) canvas.requestPointerLock();
+        if (escena.activeCamera === this.camera && evt.button === 0) {
+          if (document.pointerLockElement !== canvas) {
+            try {
+              canvas.requestPointerLock();
+            } catch (e) {}
+          }
+        }
       };
     }
 
@@ -38,7 +42,6 @@ export default class CamaraLibre implements IScript {
     this.camera.applyGravity = true;
     this.camera.ellipsoid = new Vector3(1, 1, 1);
 
-    // ILUMINACION Y ENTORNO
     const luzGlobal = new HemisphericLight(
       "luzLibre",
       new Vector3(0, 1, 0),
@@ -49,7 +52,7 @@ export default class CamaraLibre implements IScript {
 
     const luzCentral = new PointLight(
       "luzCentro",
-      new Vector3(1000, 8, 0),
+      new Vector3(1e3, 8, 0),
       escena,
     );
     luzCentral.intensity = 0.6;
@@ -64,7 +67,7 @@ export default class CamaraLibre implements IScript {
       { width: 50, height: 50 },
       escena,
     );
-    piso.position = new Vector3(1000, 0, 0);
+    piso.position = new Vector3(1e3, 0, 0);
     piso.checkCollisions = true;
     piso.material = matPiso;
 
@@ -89,12 +92,11 @@ export default class CamaraLibre implements IScript {
       muro.material = matMuro;
     };
 
-    crearMuro("muroNorte", 50, 1, 1000, 25);
-    crearMuro("muroSur", 50, 1, 1000, -25);
+    crearMuro("muroNorte", 50, 1, 1e3, 25);
+    crearMuro("muroSur", 50, 1, 1e3, -25);
     crearMuro("muroEste", 1, 50, 1025, 0);
     crearMuro("muroOeste", 1, 50, 975, 0);
 
-    // DISENO DEL NIVEL
     const matPilar = new StandardMaterial("matPilar", escena);
     matPilar.diffuseColor = new Color3(0.1, 0.6, 0.8);
     matPilar.emissiveColor = new Color3(0, 0.15, 0.2);
@@ -104,7 +106,7 @@ export default class CamaraLibre implements IScript {
       [990, 12],
       [1010, -12],
       [990, -12],
-      [1000, 0],
+      [1e3, 0],
     ];
 
     posicionesPilares.forEach((pos, i) => {
@@ -118,7 +120,6 @@ export default class CamaraLibre implements IScript {
       pilar.material = matPilar;
     });
 
-    // MECANICA DE COLECCIONABLES
     const matEsfera = new StandardMaterial("matEsfera", escena);
     matEsfera.diffuseColor = new Color3(1, 0.8, 0);
     matEsfera.emissiveColor = new Color3(0.8, 0.4, 0);
@@ -130,7 +131,7 @@ export default class CamaraLibre implements IScript {
         escena,
       );
       esfera.position = new Vector3(
-        1000 + (Math.random() * 38 - 19),
+        1e3 + (Math.random() * 38 - 19),
         1.5,
         Math.random() * 38 - 19,
       );
@@ -145,10 +146,9 @@ export default class CamaraLibre implements IScript {
         if (!esfera.isDisposed()) {
           esfera.rotation.y += 0.04;
           esfera.rotation.x += 0.02;
-          esfera.position.y = 1.5 + Math.sin(Date.now() * 0.004 + i) * 0.4;
+          esfera.position.y = 1.5 + Math.sin(Date.now() * 4e-3 + i) * 0.4;
 
           if (Vector3.Distance(this.camera.position, esfera.position) < 2.5) {
-            // EFECTO DE EXPLOSION
             const particulas = new ParticleSystem("particulas", 50, escena);
             particulas.particleTexture = new Texture(
               "https://models.babylonjs.com/Demos/WeaponsSystem/textures/flare.png",
@@ -166,7 +166,6 @@ export default class CamaraLibre implements IScript {
             particulas.createSphereEmitter(1.5);
             particulas.targetStopDuration = 0.1;
             particulas.start();
-
             esfera.dispose();
           }
         }
